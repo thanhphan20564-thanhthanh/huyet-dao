@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Huyệt đạo">
+<title>Tra cứu huyệt đạo</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef3f0;--card:#fff;--ink:#17302a;--mute:#5b706a;--line:#c9d8d2;--body:#d6e4de;--red:#b3362b}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1b18;--card:#172723;--ink:#e6f0ec;--mute:#93aaa2;--line:#2d443d;--body:#2a4239;--red:#ff7a6b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 24px)}
+main{max-width:480px;margin:auto}
+h1{font:700 26px Georgia,serif;margin:14px 0 10px}
+input{width:100%;font:16px inherit;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.tabs{display:flex;gap:8px;margin:10px 0}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.tabs button{flex:1}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+svg{display:block;width:100%;height:56vh;background:var(--card);border-radius:14px}
+.pt{cursor:pointer}.pt .hit{fill:transparent}.pt .dot{fill:var(--red)}
+.pt.on .dot{r:7px;stroke:var(--ink);stroke-width:2px}
+#info{background:var(--card);border-left:4px solid var(--red);padding:12px 14px;margin:12px 0;scroll-margin-top:10px}
+#info h2{margin:0;font:700 21px Georgia,serif}
+#info p{margin:6px 0}
+#info img{max-width:100%;border-radius:8px}
+.warn{color:var(--red);font-weight:600}
+ul{list-style:none;padding:0;margin:0}
+li button{width:100%;text-align:left;margin-bottom:6px}
+small{color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>Tra cứu huyệt đạo</h1>
+<input id="q" type="search" placeholder="Tên huyệt, mã hoặc triệu chứng (vd: đau đầu)">
+<div class="tabs">
+<button id="f" aria-pressed="true">Mặt trước</button>
+<button id="b" aria-pressed="false">Mặt sau</button>
+</div>
+<svg viewBox="0 0 200 420" aria-label="Sơ đồ cơ thể">
+<g stroke="var(--body)" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<path stroke-width="17" d="M72 90L54 160L44 212L40 232M128 90L146 160L156 212L160 232"/>
+<path stroke-width="23" d="M86 215L83 300L88 385L80 402M114 215L117 300L112 385L120 402"/>
+<path stroke-width="16" d="M100 55V80"/>
+</g>
+<path fill="var(--body)" d="M70 80Q100 70 130 80L121 160L126 218Q100 232 74 218L79 160Z"/>
+<circle cx="100" cy="37" r="23" fill="var(--body)"/>
+<g id="pts"></g>
+</svg>
+<div id="info" aria-live="polite">Chạm vào chấm đỏ hoặc chọn huyệt trong danh sách.</div>
+<ul id="list"></ul>
+<p><small>Sơ đồ chỉ mang tính minh họa vị trí tương đối. Nội dung để tham khảo, không thay thế khám và điều trị. Không tự châm cứu. Phụ nữ mang thai cần hỏi thầy thuốc trước khi bấm huyệt.</small></p>
+</main>
+<script>
+// [mã, tên, mặt(f/b), x, y, vị trí, công dụng theo Đông y, lưu ý]
+const P=[
+["EX-HN3","Ấn Đường","f",100,32,"Giữa hai đầu lông mày","Đau đầu, nghẹt mũi, mất ngủ"],
+["EX-HN5","Thái Dương","f",81,34,"Chỗ lõm sau đuôi mắt và đuôi lông mày","Đau đầu, mỏi mắt","Day nhẹ, không ấn mạnh"],
+["LI20","Nghinh Hương","f",94,45,"Cạnh cánh mũi, trên rãnh mũi má","Nghẹt mũi, viêm mũi"],
+["CV17","Đản Trung","f",100,112,"Giữa xương ức, ngang hai núm vú","Tức ngực, khó thở, nấc"],
+["CV12","Trung Quản","f",100,152,"Đường giữa bụng, trên rốn 4 thốn","Đau dạ dày, đầy bụng, buồn nôn","Thai phụ tránh tự bấm"],
+["ST25","Thiên Khu","f",89,178,"Ngang rốn, cách rốn 2 thốn","Táo bón, tiêu chảy","Thai phụ tránh bấm"],
+["CV6","Khí Hải","f",100,188,"Dưới rốn 1,5 thốn","Mệt mỏi, đau bụng dưới","Thai phụ tránh bấm"],
+["CV4","Quan Nguyên","f",100,202,"Dưới rốn 3 thốn","Tiểu tiện bất thường, đau bụng kinh","Thai phụ tránh bấm"],
+["LI11","Khúc Trì","f",49,155,"Đầu ngoài nếp gấp khuỷu tay","Sốt, ngứa, đau khuỷu tay","Thai phụ thận trọng"],
+["LU7","Liệt Khuyết","f",40,201,"Bờ ngón cái cẳng tay, trên cổ tay 1,5 thốn","Ho, đau cổ gáy"],
+["PC6","Nội Quan","f",49,197,"Mặt trong cẳng tay, trên nếp cổ tay 2 thốn, giữa hai gân","Buồn nôn, say xe, hồi hộp"],
+["HT7","Thần Môn","f",48,212,"Nếp cổ tay, phía ngón út","Mất ngủ, lo âu, hồi hộp"],
+["LI4","Hợp Cốc","f",40,227,"Mu bàn tay, giữa xương bàn ngón cái và ngón trỏ","Đau đầu, đau răng, đau mặt","KHÔNG bấm khi mang thai"],
+["ST36","Túc Tam Lý","f",78,322,"Dưới lõm ngoài xương bánh chè 3 thốn, cách mào xương chày 1 khoát ngón","Tiêu hóa kém, mệt mỏi"],
+["SP6","Tam Âm Giao","f",91,362,"Mặt trong cẳng chân, trên đỉnh mắt cá trong 3 thốn","Rối loạn kinh nguyệt, mất ngủ","KHÔNG bấm khi mang thai"],
+["KI3","Thái Khê","f",92,382,"Giữa mắt cá trong và gân gót","Đau lưng, ù tai"],
+["LR3","Thái Xung","f",82,399,"Mu bàn chân, giữa xương bàn ngón 1 và 2","Đau đầu, căng thẳng, hoa mắt","Thai phụ thận trọng"],
+["GV20","Bách Hội","b",100,16,"Đỉnh đầu, trên đường nối đỉnh hai tai","Đau đầu, chóng mặt, hay quên"],
+["GB20","Phong Trì","b",89,55,"Chỗ lõm dưới xương chẩm, hai bên gáy","Đau gáy, đau đầu, cảm mạo"],
+["GB21","Kiên Tỉnh","b",80,81,"Điểm cao nhất của vai, giữa cổ và mỏm vai","Đau mỏi vai gáy","KHÔNG bấm khi mang thai"],
+["BL13","Phế Du","b",90,103,"Ngang gai đốt sống ngực 3, cách giữa lưng 1,5 thốn","Ho, khó thở"],
+["BL23","Thận Du","b",90,175,"Ngang gai đốt sống thắt lưng 2, cách giữa lưng 1,5 thốn","Đau lưng, mỏi gối"],
+["BL40","Ủy Trung","b",83,300,"Giữa nếp gấp khoeo chân","Đau lưng, đau chân","Không ấn mạnh"],
+["BL57","Thừa Sơn","b",85,343,"Giữa bắp chân, chỗ lõm khi kiễng chân","Chuột rút, đau bắp chân"],
+["KI1","Dũng Tuyền","b",82,401,"Lòng bàn chân, chỗ lõm 1/3 phía trước","Mất ngủ, chóng mặt"]
+];
+const $=id=>document.getElementById(id);
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d");
+let side="f",sel="";
+function draw(){
+  const q=norm($("q").value.trim());
+  const found=P.filter(p=>!q||norm(p[0]+" "+p[1]+" "+p[6]).includes(q));
+  $("pts").innerHTML=found.filter(p=>p[2]==side).map(p=>`<g class="pt${p[0]==sel?" on":""}" data-c="${p[0]}"><title>${p[1]}</title><circle class="hit" cx="${p[3]}" cy="${p[4]}" r="7"/><circle class="dot" cx="${p[3]}" cy="${p[4]}" r="3.8"/></g>`).join("");
+  $("list").innerHTML=found.map(p=>`<li><button data-c="${p[0]}"><b>${p[1]}</b> <small>${p[0]}</small></button></li>`).join("")||"<li>Không tìm thấy. Thử từ khác như “ho” hoặc “đau lưng”.</li>";
+}
+function setSide(s){side=s;$("f").setAttribute("aria-pressed",s=="f");$("b").setAttribute("aria-pressed",s=="b");draw()}
+function pick(c){
+  const p=P.find(x=>x[0]==c);sel=c;setSide(p[2]);
+  $("info").innerHTML=`<h2>${p[1]} <small>${p[0]}</small></h2><p><b>Vị trí:</b> ${p[5]}</p><p><b>Thường dùng cho:</b> ${p[6]}</p>${p[7]?`<p class="warn">${p[7]}</p>`:""}<img src="images/${p[0]}.jpg" alt="Ảnh huyệt ${p[1]}" onerror="this.remove()">`;
+}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-c]");if(t){pick(t.dataset.c);$("info").scrollIntoView({block:"nearest"})}});
+$("f").onclick=()=>setSide("f");$("b").onclick=()=>setSide("b");$("q").oninput=draw;
+draw();
+</script>
+</body>
+</html>
