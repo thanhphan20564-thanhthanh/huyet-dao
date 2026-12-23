@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Điện châm là gì?</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f5fa;--card:#fff;--ink:#1d2140;--line:#cfd2e3;--skin:#f0c3a0;--sig:#d9480f}
+@media(prefers-color-scheme:dark){:root{--bg:#10121f;--card:#1b1e31;--ink:#e9eaf6;--line:#373c5c;--skin:#8a6049;--sig:#ffb020}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 24px)}
+main{max-width:480px;margin:auto}
+h1{font-size:25px}h2{font-size:19px;margin:22px 0 6px}
+svg{display:block;width:100%;background:var(--card);border-radius:14px}
+svg text{fill:var(--ink);font-size:12px}
+.row{display:flex;gap:6px;margin:8px 0}
+button{flex:1;font:inherit;padding:9px 4px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+ul,ol{background:var(--card);border-radius:12px;padding:10px 14px 10px 34px;margin:0}
+li{margin:6px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Điện châm giúp giảm đau thế nào?</h1>
+<svg id="svg" viewBox="0 0 300 350" aria-label="Tín hiệu từ kim đi theo dây thần kinh lên tủy sống và não">
+<ellipse cx="220" cy="45" rx="52" ry="34" fill="#e9a0b0"/><text x="198" y="49" style="fill:#3a1020">Não</text>
+<rect x="207" y="75" width="26" height="160" rx="12" fill="#e8d79a"/><text x="240" y="170">Tủy sống</text>
+<rect x="10" y="255" width="280" height="80" rx="24" fill="var(--skin)"/>
+<path id="n" d="M80 290C130 260 170 180 215 165V60" fill="none" stroke="#c9a227" stroke-width="5"/>
+<g stroke="#8b93a7" stroke-width="3"><path d="M80 225V292M140 225V292"/></g>
+<rect x="55" y="120" width="110" height="46" rx="8" fill="#38406b"/><text x="72" y="148" style="fill:#fff">Máy điện châm</text>
+<path d="M85 166C70 190 80 210 80 225M135 166C150 190 140 210 140 225" fill="none" stroke="#e03131" stroke-width="2"/>
+<path d="M80 290Q110 320 140 290" fill="none" stroke="var(--sig)" stroke-width="3" stroke-dasharray="6 6"><animate class="spd" attributeName="stroke-dashoffset" values="24;0" dur="1.2s" repeatCount="indefinite"/></path>
+<circle r="7" fill="var(--sig)"><animateMotion class="spd" dur="3s" repeatCount="indefinite"><mpath href="#n"/></animateMotion></circle>
+<circle r="7" fill="var(--sig)"><animateMotion class="spd" dur="3s" begin="1.5s" repeatCount="indefinite"><mpath href="#n"/></animateMotion></circle>
+<text x="20" y="322">Kim châm vào huyệt</text><text x="140" y="245">Dây thần kinh</text>
+</svg>
+<div class="row"><button data-f="0" aria-pressed="true">2 Hz</button><button data-f="1">100 Hz</button><button data-f="2">Xen kẽ 2/100</button></div>
+<p id="f" aria-live="polite"></p>
+<h2>Bốn bước dễ hiểu</h2>
+<ol><li>Thầy thuốc châm kim mảnh, vô trùng vào huyệt.</li><li>Kẹp dây vào từng cặp kim, cho dòng điện nhỏ dạng xung.</li><li>Xung điện kích thích dây thần kinh, tín hiệu đi lên tủy sống và não.</li><li>Cơ thể tiết các chất giảm đau tự nhiên, nhờ đó cảm giác đau dịu bớt.</li></ol>
+<h2>Bạn sẽ cảm thấy gì?</h2>
+<ul><li>Tê, rần hoặc giật nhẹ theo nhịp. Cường độ tăng từ từ.</li><li>Nếu đau rát, chóng mặt, buồn nôn: báo ngay.</li></ul>
+<h2>Hiệu quả mong đợi</h2>
+<ul><li>Được nghiên cứu chủ yếu trong giảm đau, ví dụ đau lưng, thoái hóa khớp gối.</li><li>Mức đáp ứng khác nhau giữa mỗi người. Thường cần nhiều buổi.</li><li>Là phương pháp hỗ trợ, không tự ý bỏ thuốc hay điều trị đang dùng.</li></ul>
+<h2>Báo bác sĩ trước khi làm</h2>
+<ul><li>Có máy tạo nhịp tim, máy khử rung hoặc thiết bị điện cấy ghép.</li><li>Đang mang thai hoặc có thể mang thai.</li><li>Động kinh, bệnh tim.</li><li>Rối loạn đông máu, đang dùng thuốc chống đông.</li><li>Da vùng châm bị viêm, loét; hoặc mất cảm giác.</li></ul>
+<h2>Nguy cơ</h2>
+<ul><li>Đau, bầm, chảy máu nhẹ tại chỗ châm; choáng, ngất. Hiếm hơn: nhiễm trùng, tổn thương cơ quan sâu.</li></ul>
+</main>
+<script>
+const T=["Tần số thấp: xung chậm. Nghiên cứu cho thấy chủ yếu làm tăng enkephalin và endorphin.","Tần số cao: xung nhanh. Nghiên cứu cho thấy chủ yếu làm tăng dynorphin.","Xen kẽ chậm và nhanh, nhằm huy động cả hai nhóm chất giảm đau."];
+const $=id=>document.getElementById(id);
+function set(i){
+  $("f").textContent=T[i];
+  document.querySelectorAll(".spd").forEach((a,k)=>a.setAttribute("dur",(k? [3,1.2,2][i] : [1.2,.3,.6][i])+"s"));
+  document.querySelectorAll("button").forEach((b,k)=>b.setAttribute("aria-pressed",k==i));
+}
+document.querySelectorAll("button").forEach(b=>b.onclick=()=>set(+b.dataset.f));
+set(0);
+</script>
+</body>
+</html>
